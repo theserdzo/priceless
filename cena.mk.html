@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cena.mk — која цена? мојa цена</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --red: #E8291C; --red-dark: #B01E13; --red-pale: #FFF0EF;
+  --yellow: #FFD600; --yellow-dark: #B89A00;
+  --bg: #F7F6F2; --white: #FFFFFF;
+  --text: #1A1A18; --muted: #6B6A65; --border: #E2E0D8;
+  --radius: 12px; --radius-lg: 20px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; }
+
+nav {
+  background: var(--red); padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px; position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.7rem; color: #fff; letter-spacing: -0.03em; }
+.logo span { color: var(--yellow); }
+.motto { font-size: 0.72rem; color: rgba(255,255,255,0.65); font-style: italic; }
+.nav-links { display: flex; gap: 1.5rem; list-style: none; }
+.nav-links a { color: rgba(255,255,255,0.82); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color 0.15s; }
+.nav-links a:hover { color: var(--yellow); }
+.nav-links a.cta { color: var(--yellow); font-weight: 700; }
+
+.hero {
+  background: var(--red); padding: 3.5rem 2rem 5rem;
+  text-align: center; position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 48px;
+  background: var(--bg); clip-path: ellipse(52% 100% at 50% 100%);
+}
+.hero-title {
+  font-family: 'Syne', sans-serif; font-size: clamp(2.2rem, 6vw, 3.8rem);
+  font-weight: 800; color: #fff; line-height: 1.1; margin-bottom: 0.6rem; letter-spacing: -0.03em;
+}
+.hero-title em { color: var(--yellow); font-style: normal; }
+.hero-sub { color: rgba(255,255,255,0.72); font-size: 1rem; margin-bottom: 2rem; }
+
+.search-wrap { max-width: 660px; margin: 0 auto; position: relative; }
+.search-wrap input {
+  width: 100%; height: 58px; border-radius: 100px; border: none;
+  padding: 0 148px 0 1.6rem; font-family: 'DM Sans', sans-serif; font-size: 1rem;
+  background: #fff; color: var(--text); outline: none;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.18);
+}
+.search-wrap button {
+  position: absolute; right: 6px; top: 7px; height: 44px; padding: 0 1.4rem;
+  background: var(--yellow); color: var(--text); border: none; border-radius: 100px;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.search-wrap button:hover { background: var(--yellow-dark); color: #fff; }
+.search-wrap button:active { transform: scale(0.97); }
+
+.tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 1.2rem; }
+.tag {
+  background: rgba(255,255,255,0.16); color: rgba(255,255,255,0.88);
+  border: 1px solid rgba(255,255,255,0.25); border-radius: 100px;
+  padding: 5px 13px; font-size: 0.78rem; cursor: pointer; transition: background 0.15s;
+}
+.tag:hover { background: rgba(255,255,255,0.28); }
+
+.stats-strip {
+  display: flex; gap: 0; background: #fff;
+  border-bottom: 1px solid var(--border); overflow-x: auto;
+}
+.stat {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 1rem 2rem; border-right: 1px solid var(--border); min-width: 120px;
+}
+.stat-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--red); }
+.stat-label { font-size: 0.68rem; color: var(--muted); text-align: center; margin-top: 2px; }
+
+.section { padding: 2rem 2rem 1rem; }
+.section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 1rem; }
+
+.stores { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.store-btn {
+  display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+  border-radius: 100px; border: 2px solid var(--border); background: #fff;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.84rem; font-weight: 500;
+  transition: all 0.15s; color: var(--text);
+}
+.store-btn .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.store-btn.active { border-color: var(--red); background: var(--red-pale); color: var(--red); }
+.store-btn:hover:not(.active) { border-color: #bbb; }
+
+.categories { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.cat-btn {
+  padding: 7px 14px; border-radius: 100px; border: 1.5px solid var(--border);
+  background: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.8rem;
+  cursor: pointer; transition: all 0.15s; color: var(--text);
+}
+.cat-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+.cat-btn:hover:not(.active) { border-color: #aaa; }
+
+.results-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;
+}
+.results-header .section-title { margin: 0; }
+.sort-select {
+  font-family: 'DM Sans', sans-serif; font-size: 0.8rem;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 5px 10px; background: #fff; color: var(--text); cursor: pointer;
+}
+
+.results {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px;
+}
+.card {
+  background: #fff; border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border); overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; position: relative;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,0.1); }
+.card-badge {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--red); color: #fff;
+  font-size: 0.68rem; font-weight: 700; padding: 3px 9px;
+  border-radius: 100px; font-family: 'Syne', sans-serif;
+}
+.card-img {
+  width: 100%; height: 140px; background: #F5F4F0;
+  display: flex; align-items: center; justify-content: center; font-size: 3.2rem;
+}
+.card-body { padding: 12px 14px 16px; }
+.card-name { font-size: 0.84rem; font-weight: 500; line-height: 1.3; margin-bottom: 3px; }
+.card-cat { font-size: 0.7rem; color: var(--muted); margin-bottom: 10px; }
+.card-prices { display: flex; flex-direction: column; gap: 5px; }
+.price-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 9px; border-radius: 8px; background: var(--bg);
+}
+.price-row.best { background: #EFF7EE; }
+.price-store { font-size: 0.69rem; font-weight: 500; }
+.pr-ramstore { color: #C01A0F; }
+.pr-tinex { color: #0055BB; }
+.pr-vero { color: #008822; }
+.pr-stokomak { color: #CC6600; }
+.pr-muted { color: var(--muted); }
+.price-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.88rem; }
+.price-val.best-price { color: #1A7A12; }
+.price-val.old { text-decoration: line-through; color: var(--muted); font-size: 0.74rem; font-weight: 400; font-family: 'DM Sans', sans-serif; }
+.save-label { font-size: 0.62rem; color: #1A7A12; font-weight: 500; display: block; text-align: right; }
+
+.price-col { display: flex; flex-direction: column; align-items: flex-end; }
+
+/* PROMO BANNER */
+.promo {
+  background: var(--yellow); margin: 0 2rem 2rem;
+  border-radius: var(--radius-lg); padding: 1.2rem 1.6rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.promo-text { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+.promo-sub { font-size: 0.8rem; color: rgba(26,26,24,0.65); margin-top: 2px; }
+.promo-btn {
+  padding: 8px 18px; background: var(--text); color: #fff;
+  border: none; border-radius: 100px; font-family: 'Syne', sans-serif;
+  font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+
+footer {
+  background: var(--text); color: rgba(255,255,255,0.55);
+  text-align: center; padding: 1.8rem; font-size: 0.78rem; margin-top: 3rem;
+}
+footer strong { color: var(--yellow); font-family: 'Syne', sans-serif; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div>
+    <div class="logo">cena<span>.mk</span></div>
+    <div class="motto">која цена? мојa цена.</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Попусти</a></li>
+    <li><a href="#">Маркети</a></li>
+    <li><a href="#">Листа</a></li>
+    <li><a href="#" class="cta">Најави се</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-title">Која цена?<br><em>Мојa цена.</em></div>
+  <div class="hero-sub">Споредај цени во Рамстор, Тинекс, Веро и Стокомак — секој ден ажурирано</div>
+  <div class="search-wrap">
+    <input type="text" placeholder="Пребарај производ, бренд или категорија..." id="searchInput" />
+    <button onclick="doSearch()">Пребарај</button>
+  </div>
+  <div class="tags">
+    <span class="tag" onclick="setSearch('млеко')">🥛 Млеко</span>
+    <span class="tag" onclick="setSearch('леб')">🍞 Леб</span>
+    <span class="tag" onclick="setSearch('масло')">🫙 Масло</span>
+    <span class="tag" onclick="setSearch('јогурт')">Јогурт</span>
+    <span class="tag" onclick="setSearch('кафе')">☕ Кафе</span>
+    <span class="tag" onclick="setSearch('шеќер')">Шеќер</span>
+    <span class="tag" onclick="setSearch('сирење')">🧀 Сирење</span>
+    <span class="tag" onclick="setSearch('пиле')">🍗 Пилешко</span>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stat"><span class="stat-num">12,400+</span><span class="stat-label">Производи</span></div>
+  <div class="stat"><span class="stat-num">4</span><span class="stat-label">Синџири маркети</span></div>
+  <div class="stat"><span class="stat-num">38+</span><span class="stat-label">Продавници во Скопје</span></div>
+  <div class="stat"><span class="stat-num">Дневно</span><span class="stat-label">Ажурирање на цени</span></div>
+  <div class="stat"><span class="stat-num">Бесплатно</span><span class="stat-label">Секогаш</span></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Филтрирај по маркет</div>
+  <div class="stores">
+    <button class="store-btn active" onclick="toggleStore(this)"><span class="dot" style="background:var(--text)"></span>Сите</button>
+    <button class="store-btn" onclick="toggleStore(this)"><span class="dot" style="background:#E8291C"></span>Рамстор</button>
+    <button class="store-btn" onclick="toggleStore(this)"><span class="dot" style="background:#0066CC"></span>Тинекс</button>
+    <button class="store-btn" onclick="toggleStore(this)"><span class="dot" style="background:#009933"></span>Веро</button>
+    <button class="store-btn" onclick="toggleStore(this)"><span class="dot" style="background:#FF8800"></span>Стокомак</button>
+  </div>
+  <div class="categories">
+    <button class="cat-btn active" onclick="setCat(this)">Сè</button>
+    <button class="cat-btn" onclick="setCat(this)">🥛 Млечни</button>
+    <button class="cat-btn" onclick="setCat(this)">🍞 Пекарски</button>
+    <button class="cat-btn" onclick="setCat(this)">🥩 Месо</button>
+    <button class="cat-btn" onclick="setCat(this)">🫘 Зрнести</button>
+    <button class="cat-btn" onclick="setCat(this)">🥤 Пијалаци</button>
+    <button class="cat-btn" onclick="setCat(this)">🧹 Куќни потреби</button>
+    <button class="cat-btn" onclick="setCat(this)">🧴 Хигиена</button>
+  </div>
+
+  <div class="results-header">
+    <div class="section-title" id="resultsLabel">🔥 Производи на акција денес</div>
+    <select class="sort-select">
+      <option>Најниска цена прво</option>
+      <option>Највисок попуст</option>
+      <option>По абецеда</option>
+    </select>
+  </div>
+
+  <div class="results">
+
+    <div class="card">
+      <div class="card-badge">-22%</div>
+      <div class="card-img">🥛</div>
+      <div class="card-body">
+        <div class="card-name">Млеко 3.2% масти 1L</div>
+        <div class="card-cat">Млечни производи</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-vero">Веро</span>
+            <div class="price-col">
+              <span class="price-val best-price">49 ден.</span>
+              <span class="save-label">⬇ заштедуваш 14 ден.</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-tinex">Тинекс</span>
+            <span class="price-val">55 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <span class="price-val">63 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-badge">-18%</div>
+      <div class="card-img">🍞</div>
+      <div class="card-body">
+        <div class="card-name">Леб домашен 500г</div>
+        <div class="card-cat">Пекарски производи</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <div class="price-col">
+              <span class="price-val best-price">38 ден.</span>
+              <span class="save-label">⬇ заштедуваш 8 ден.</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-vero">Веро</span>
+            <span class="price-val">42 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-tinex">Тинекс</span>
+            <span class="price-val">46 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">☕</div>
+      <div class="card-body">
+        <div class="card-name">Nescafé Classic 200г</div>
+        <div class="card-cat">Кафе и топли пијалаци</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-tinex">Тинекс</span>
+            <div class="price-col">
+              <span class="price-val best-price">289 ден.</span>
+              <span class="save-label">✓ Најниска цена</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-stokomak">Стокомак</span>
+            <span class="price-val">299 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <span class="price-val">315 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-badge">-30%</div>
+      <div class="card-img">🧈</div>
+      <div class="card-body">
+        <div class="card-name">Путер 250г</div>
+        <div class="card-cat">Млечни производи</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-vero">Веро</span>
+            <div class="price-col">
+              <span class="price-val best-price">119 ден.</span>
+              <span class="save-label">⬇ заштедуваш 51 ден.</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <span class="price-val">155 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-tinex">Тинекс</span>
+            <span class="price-val old">170 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">🫙</div>
+      <div class="card-body">
+        <div class="card-name">Сончогледово масло 1L</div>
+        <div class="card-cat">Масла и масноти</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-stokomak">Стокомак</span>
+            <div class="price-col">
+              <span class="price-val best-price">82 ден.</span>
+              <span class="save-label">✓ Најниска цена</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-vero">Веро</span>
+            <span class="price-val">91 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <span class="price-val">94 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-badge">-15%</div>
+      <div class="card-img">🧀</div>
+      <div class="card-body">
+        <div class="card-name">Бело сирење 500г</div>
+        <div class="card-cat">Млечни производи</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <div class="price-col">
+              <span class="price-val best-price">210 ден.</span>
+              <span class="save-label">⬇ заштедуваш 37 ден.</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-vero">Веро</span>
+            <span class="price-val">235 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-tinex">Тинекс</span>
+            <span class="price-val">247 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-img">🍗</div>
+      <div class="card-body">
+        <div class="card-name">Пилешки гради 1кг</div>
+        <div class="card-cat">Свежо месо и живина</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-tinex">Тинекс</span>
+            <div class="price-col">
+              <span class="price-val best-price">199 ден.</span>
+              <span class="save-label">✓ Најниска цена</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-stokomak">Стокомак</span>
+            <span class="price-val">215 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <span class="price-val">229 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-badge">-25%</div>
+      <div class="card-img">🥤</div>
+      <div class="card-body">
+        <div class="card-name">Coca-Cola 1.5L</div>
+        <div class="card-cat">Пијалаци и сокови</div>
+        <div class="card-prices">
+          <div class="price-row best">
+            <span class="price-store pr-vero">Веро</span>
+            <div class="price-col">
+              <span class="price-val best-price">59 ден.</span>
+              <span class="save-label">⬇ заштедуваш 20 ден.</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-stokomak">Стокомак</span>
+            <span class="price-val">69 ден.</span>
+          </div>
+          <div class="price-row">
+            <span class="price-store pr-ramstore">Рамстор</span>
+            <span class="price-val">79 ден.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="promo">
+  <div>
+    <div class="promo-text">📋 Направи листа за купување</div>
+    <div class="promo-sub">Додади производи и види каде ќе потрошиш најмалку денес</div>
+  </div>
+  <button class="promo-btn">Направи листа →</button>
+</div>
+
+<footer>
+  <strong>cena.mk</strong> — која цена? мојa цена. | Скопје, Македонија<br>
+  <span style="font-size:0.7rem;margin-top:5px;display:block">Цените се ажурираат секој ден. Не сме поврзани со ниту еден маркет. Само за Скопје.</span>
+</footer>
+
+<script>
+function setSearch(val) {
+  document.getElementById('searchInput').value = val;
+  document.getElementById('resultsLabel').textContent = '🔍 Резултати за "' + val + '"';
+}
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if(q) document.getElementById('resultsLabel').textContent = '🔍 Резултати за "' + q + '"';
+}
+document.getElementById('searchInput').addEventListener('keydown', e => { if(e.key==='Enter') doSearch(); });
+function toggleStore(btn) {
+  document.querySelectorAll('.store-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setCat(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
